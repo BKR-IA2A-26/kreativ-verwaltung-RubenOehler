@@ -1,0 +1,108 @@
+@{
+    ViewData["Title"] = "Steam verbinden – Tutorial";
+}
+
+<div class="d-flex align-items-center gap-3 mb-4">
+    <a asp-action="Index" class="btn btn-outline-secondary btn-icon" aria-label="Zurück zur Verwaltung">
+        <i class="bi bi-arrow-left" aria-hidden="true"></i>
+    </a>
+    <h1 class="mb-0">
+        <i class="bi bi-steam" aria-hidden="true"></i> Steam verbinden
+    </h1>
+</div>
+
+<p class="text-secondary2 mb-4">
+    Folge diesen 3 Schritten um deine Steam-Bibliothek zu importieren.
+</p>
+
+<div class="d-flex flex-column gap-4">
+
+    @* Schritt 1 *@
+    <div class="surface-panel p-4">
+        <div class="d-flex align-items-center gap-3 mb-3">
+            <span class="typeplate text-accent">Schritt 01</span>
+            <h2 class="h5 mb-0">Steam-Profil auf öffentlich stellen</h2>
+        </div>
+        <p class="text-secondary2 mb-3">
+            Damit die Steam API deine Bibliothek lesen darf, muss dein Profil öffentlich sein.
+        </p>
+        <ol class="text-secondary2 mb-0">
+            <li>Steam öffnen → oben rechts deinen Namen anklicken → <strong class="text-primary">Profil</strong></li>
+            <li>Rechts auf <strong class="text-primary">Profil bearbeiten</strong> klicken</li>
+            <li>Links auf <strong class="text-primary">Privatsphäre-Einstellungen</strong></li>
+            <li><strong class="text-primary">Mein Profil</strong> und <strong class="text-primary">Spieldetails</strong> auf <strong class="text-accent">Öffentlich</strong> setzen</li>
+            <li>Speichern</li>
+        </ol>
+    </div>
+
+    @* Schritt 2 *@
+    <div class="surface-panel p-4">
+        <div class="d-flex align-items-center gap-3 mb-3">
+            <span class="typeplate text-accent">Schritt 02</span>
+            <h2 class="h5 mb-0">Steam API Key beantragen</h2>
+        </div>
+        <p class="text-secondary2 mb-3">
+            Der API Key ist kostenlos und dauert weniger als eine Minute.
+        </p>
+        <ol class="text-secondary2 mb-3">
+            <li class="mb-2">
+                Diese Seite öffnen:
+                <a href="https://steamcommunity.com/dev/apikey" target="_blank" class="text-volt font-mono">
+                    steamcommunity.com/dev/apikey <i class="bi bi-box-arrow-up-right" aria-hidden="true"></i>
+                </a>
+            </li>
+            <li>Mit deinem Steam-Account einloggen</li>
+            <li>Als Domain kannst du einfach <strong class="text-primary">localhost</strong> eingeben</li>
+            <li>Auf <strong class="text-primary">Registrieren</strong> klicken</li>
+            <li>Den angezeigten Key kopieren – das ist dein <strong class="text-accent">Steam API Key</strong></li>
+        </ol>
+        <div class="surface-elevated p-3">
+            <span class="text-secondary2">
+                <i class="bi bi-exclamation-triangle text-accent" aria-hidden="true"></i>
+                Den API Key niemandem zeigen – er gibt Zugriff auf deine Steam-Daten.
+            </span>
+        </div>
+    </div>
+
+    @* Schritt 3 *@
+    <div class="surface-panel p-4">
+        <div class="d-flex align-items-center gap-3 mb-3">
+            <span class="typeplate text-accent">Schritt 03</span>
+            <h2 class="h5 mb-0">Steam ID herausfinden</h2>
+        </div>
+        <p class="text-secondary2 mb-3">
+            Die Steam ID ist eine 17-stellige Zahl die dein Konto eindeutig identifiziert.
+        </p>
+        <ol class="text-secondary2 mb-3">
+            <li class="mb-2">
+                Diese Seite öffnen:
+                <a href="https://steamid.io" target="_blank" class="text-volt font-mono">
+                    steamid.io <i class="bi bi-box-arrow-up-right" aria-hidden="true"></i>
+                </a>
+            </li>
+            <li>Deinen Steam-Profilnamen oder deine Profil-URL eingeben</li>
+            <li>Die <strong class="text-primary">steamID64</strong> kopieren – sieht so aus:</li>
+        </ol>
+        <div class="surface-elevated font-mono p-3 mb-3 text-volt">76561198XXXXXXXXX</div>
+        <div class="surface-elevated p-3">
+            <span class="text-secondary2">
+                <i class="bi bi-lightbulb text-volt" aria-hidden="true"></i>
+                Alternativ: In Steam → Einstellungen → Interface → „Steam-URL-Adressleiste anzeigen" aktivieren, dann dein Profil öffnen – die Zahl am Ende der URL ist deine Steam ID.
+            </span>
+        </div>
+    </div>
+
+    @* Fertig *@
+    <div class="surface-panel border-accent p-4">
+        <h2 class="h5 mb-2 text-accent">
+            <i class="bi bi-check-circle" aria-hidden="true"></i> Alles bereit – jetzt importieren
+        </h2>
+        <p class="text-secondary2 mb-3">
+            Gehe zurück zur Verwaltungsseite und trage in der Steam-Import-Card API Key, Steam ID und deinen Benutzer ein.
+        </p>
+        <a asp-action="Index" class="btn btn-primary px-4">
+            <i class="bi bi-arrow-left" aria-hidden="true"></i> Zurück zur Verwaltung
+        </a>
+    </div>
+
+</div>

@@ -1,45 +1,54 @@
 @model spielbacklog_Oehler_Ruben.Models.Spielsession
-
 @{
-    ViewData["Title"] = "Delete";
+    ViewData["Title"] = "Session löschen";
 }
 
-<h1>Delete</h1>
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1 class="mb-0">
+        <i class="bi bi-trash" aria-hidden="true"></i> Session löschen
+    </h1>
+    <a asp-controller="Backlogeintrag" asp-action="Details"
+       asp-route-id="@Model.BacklogEintragId" class="btn btn-outline-secondary">
+        <i class="bi bi-arrow-left" aria-hidden="true"></i> Zurück
+    </a>
+</div>
 
-<h3>Are you sure you want to delete this?</h3>
-<div>
-    <h4>Spielsession</h4>
-    <hr />
-    <dl class="row">
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.Datum)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.Datum)
-        </dd>
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.MinutenGespielt)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.MinutenGespielt)
-        </dd>
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.Kommentar)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.Kommentar)
-        </dd>
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.BacklogEintrag)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.BacklogEintrag.BacklogEintragId)
-        </dd>
-    </dl>
-    
-    <form asp-action="Delete">
-        <input type="hidden" asp-for="SessionId" />
-        <input type="submit" value="Delete" class="btn btn-danger" /> |
-        <a asp-action="Index">Back to List</a>
-    </form>
+<div class="row justify-content-center">
+    <div class="col-md-5">
+        <div class="surface-panel p-4">
+            <div class="alert alert-danger d-flex align-items-center gap-2" role="alert">
+                <i class="bi bi-exclamation-triangle" aria-hidden="true"></i>
+                <span>Session wirklich löschen?</span>
+            </div>
+
+            <dl class="row mb-3">
+                <dt class="col-sm-5 typeplate">Datum</dt>
+                <dd class="col-sm-7">@Model.Datum.ToString("dd.MM.yyyy")</dd>
+
+                <dt class="col-sm-5 typeplate">Minuten gespielt</dt>
+                <dd class="col-sm-7">@Model.MinutenGespielt min</dd>
+
+                @if (!string.IsNullOrEmpty(Model.Kommentar))
+                {
+                    <dt class="col-sm-5 typeplate">Kommentar</dt>
+                    <dd class="col-sm-7">@Model.Kommentar</dd>
+                }
+            </dl>
+
+            <p class="text-secondary2 mb-4">Diese Aktion kann nicht rückgängig gemacht werden.</p>
+
+            <div class="d-flex gap-2">
+                <form asp-action="Delete">
+                    <input type="hidden" asp-for="SessionId" />
+                    <button type="submit" class="btn btn-danger">
+                        <i class="bi bi-trash" aria-hidden="true"></i> Ja, löschen
+                    </button>
+                </form>
+                <a asp-controller="Backlogeintrag" asp-action="Details"
+                   asp-route-id="@Model.BacklogEintragId" class="btn btn-outline-secondary">
+                    <i class="bi bi-arrow-left" aria-hidden="true"></i> Abbrechen
+                </a>
+            </div>
+        </div>
+    </div>
 </div>

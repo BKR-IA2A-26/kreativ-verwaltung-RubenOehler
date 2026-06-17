@@ -1,47 +1,76 @@
 @model spielbacklog_Oehler_Ruben.Models.Spielsession
-
 @{
-    ViewData["Title"] = "Create";
+    ViewData["Title"] = "Session hinzufügen";
+    var backlogId = ViewData["VorausgewaehlteBacklogId"] as ulong?;
 }
 
-<h1>Create</h1>
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1 class="mb-0">
+        <i class="bi bi-clock-history" aria-hidden="true"></i> Session hinzufügen
+    </h1>
+    @if (backlogId.HasValue)
+    {
+        <a asp-controller="Backlogeintrag" asp-action="Details" asp-route-id="@backlogId" class="btn btn-outline-secondary">
+            <i class="bi bi-arrow-left" aria-hidden="true"></i> Zurück
+        </a>
+    }
+    else
+    {
+        <a asp-controller="SpielSession" asp-action="Index" class="btn btn-outline-secondary">
+            <i class="bi bi-arrow-left" aria-hidden="true"></i> Zurück
+        </a>
+    }
+</div>
 
-<h4>Spielsession</h4>
-<hr />
-<div class="row">
-    <div class="col-md-4">
-        <form asp-action="Create">
-            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
-            <div class="form-group">
-                <label asp-for="BacklogEintragId" class="control-label"></label>
-                <select asp-for="BacklogEintragId" class ="form-control" asp-items="ViewBag.BacklogEintragId"></select>
-            </div>
-            <div class="form-group">
-                <label asp-for="Datum" class="control-label"></label>
-                <input asp-for="Datum" class="form-control" />
-                <span asp-validation-for="Datum" class="text-danger"></span>
-            </div>
-            <div class="form-group">
-                <label asp-for="MinutenGespielt" class="control-label"></label>
-                <input asp-for="MinutenGespielt" class="form-control" />
-                <span asp-validation-for="MinutenGespielt" class="text-danger"></span>
-            </div>
-            <div class="form-group">
-                <label asp-for="Kommentar" class="control-label"></label>
-                <input asp-for="Kommentar" class="form-control" />
-                <span asp-validation-for="Kommentar" class="text-danger"></span>
-            </div>
-            <div class="form-group">
-                <input type="submit" value="Create" class="btn btn-primary" />
-            </div>
-        </form>
+<div class="row justify-content-center">
+    <div class="col-md-6">
+        <div class="surface-panel p-4">
+            <form asp-action="Create">
+                <div asp-validation-summary="All" class="mb-3"></div>
+
+                <div class="mb-3">
+                    <label asp-for="BacklogEintragId" class="form-label">Spiel</label>
+                    <select asp-for="BacklogEintragId" class="form-select" asp-items="@(ViewData["BacklogEintragId"] as SelectList)">
+                    </select>
+                    <span asp-validation-for="BacklogEintragId" class="text-danger small"></span>
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="Datum" class="form-label">
+                        <i class="bi bi-calendar3" aria-hidden="true"></i> Datum
+                    </label>
+                    <input asp-for="Datum" type="date" class="form-control"
+                           value="@DateOnly.FromDateTime(DateTime.Today).ToString("yyyy-MM-dd")" />
+                    <span asp-validation-for="Datum" class="text-danger small"></span>
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="MinutenGespielt" class="form-label">Minuten gespielt</label>
+                    <input asp-for="MinutenGespielt" type="number" min="0" class="form-control" placeholder="z.B. 90" />
+                    <span asp-validation-for="MinutenGespielt" class="text-danger small"></span>
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="Kommentar" class="form-label">Kommentar <span class="text-secondary2">(optional)</span></label>
+                    <textarea asp-for="Kommentar" class="form-control" rows="3" placeholder="Was war heute besonders?"></textarea>
+                </div>
+
+                <div class="d-flex gap-2">
+                    <button type="submit" class="btn btn-primary">
+                        <i class="bi bi-save" aria-hidden="true"></i> Session speichern
+                    </button>
+                    @if (backlogId.HasValue)
+                    {
+                        <a asp-controller="Backlogeintrag" asp-action="Details" asp-route-id="@backlogId" class="btn btn-outline-secondary">
+                            <i class="bi bi-arrow-left" aria-hidden="true"></i> Abbrechen
+                        </a>
+                    }
+                </div>
+            </form>
+        </div>
     </div>
 </div>
 
-<div>
-    <a asp-action="Index">Back to List</a>
-</div>
-
 @section Scripts {
-    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+    <partial name="_ValidationScriptsPartial" />
 }

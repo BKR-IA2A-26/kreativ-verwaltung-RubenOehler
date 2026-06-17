@@ -1,0 +1,267 @@
+@model spielbacklog_Oehler_Ruben.Models.ViewModels.SpielHinzufuegenViewModel
+
+@{
+    ViewData["Title"] = "Spiel hinzufügen";
+    bool isSteam = (Model?.Modus == "steam");
+}
+
+<div class="container py-4">
+
+    @* ── Kopfzeile ── *@
+    <div class="mb-4">
+        <a asp-action="Auswahlseite" class="btn btn-outline-secondary btn-sm mb-3">
+            <i class="bi bi-arrow-left me-1" aria-hidden="true"></i>Zurück zur Auswahl
+        </a>
+        <p class="typeplate mb-1">
+            @(isSteam ? "Import" : "Neuer Eintrag")
+        </p>
+        <h1 class="mb-0">
+            @(isSteam ? "Aus Steam importieren" : "Spiel manuell anlegen")
+        </h1>
+    </div>
+
+    @* ── Steam-Ladebereich ── *@
+    @if (isSteam)
+    {
+        <div class="surface-panel mb-4">
+            <div class="card-header px-3 py-2 d-flex align-items-center gap-2">
+                <i class="bi bi-cloud-arrow-down text-volt" aria-hidden="true"></i>
+                <span>Steam-Daten laden</span>
+            </div>
+            <div class="p-3">
+                <label for="steamUrl" class="form-label">Steam-URL oder App-ID</label>
+                <div class="input-group">
+                    <input type="text"
+                           id="steamUrl"
+                           class="form-control"
+                           placeholder="z. B. https://store.steampowered.com/app/570 oder 570" />
+                    <button type="button" id="btnSteamLaden" class="btn btn-outline-volt">
+                        <i class="bi bi-cloud-arrow-down me-1" aria-hidden="true"></i>Laden
+                    </button>
+                </div>
+                <div id="steamSpinner" class="d-none mt-2 d-flex align-items-center gap-2 text-secondary2">
+                    <div class="spinner-border spinner-border-sm text-volt" role="status" aria-hidden="true"></div>
+                    <span>Daten werden geladen …</span>
+                </div>
+                <div id="steamFehler" class="d-none alert alert-danger mt-2 mb-0"></div>
+            </div>
+        </div>
+    }
+
+    @* ── Hauptformular ── *@
+    <form asp-action="Hinzufuegen" method="post">
+        <div asp-validation-summary="ModelOnly" class="alert alert-danger mb-3"></div>
+
+        <input type="hidden" asp-for="Modus" />
+
+        <div class="row g-4">
+
+            @* ── Linke Spalte: Spieldaten ── *@
+            <div class="col-md-6">
+                <div class="surface-panel h-100">
+                    <div class="card-header px-3 py-2 d-flex align-items-center gap-2">
+                        <i class="bi bi-controller text-accent" aria-hidden="true"></i>
+                        <span>Spieldaten</span>
+                    </div>
+                    <div class="p-3 d-flex flex-column gap-3">
+
+                        <div>
+                            <label asp-for="Titel" class="form-label">Titel</label>
+                            <input asp-for="Titel" id="Titel" class="form-control" placeholder="Spieltitel" />
+                            <span asp-validation-for="Titel" class="text-danger small"></span>
+                        </div>
+
+                        <div>
+                            <label asp-for="Beschreibung" class="form-label">Beschreibung</label>
+                            <textarea asp-for="Beschreibung" id="Beschreibung" class="form-control" rows="3"
+                                      placeholder="Kurze Spielbeschreibung …"></textarea>
+                        </div>
+
+                        <div>
+                            <label asp-for="BildUrl" class="form-label">Bild-URL</label>
+                            <input asp-for="BildUrl" id="BildUrl" class="form-control"
+                                   placeholder="https://example.com/bild.jpg" />
+                            <img id="bildVorschau"
+                                 src="@Model?.BildUrl"
+                                 alt="Vorschau"
+                                 class="img-fluid rounded mt-2 @(string.IsNullOrEmpty(Model?.BildUrl) ? "d-none" : "")" />
+                        </div>
+
+                        <div class="row g-3">
+                            <div class="col-sm-6">
+                                <label asp-for="ReleaseJahr" class="form-label">Erscheinungsjahr</label>
+                                <input asp-for="ReleaseJahr" id="ReleaseJahr" class="form-control"
+                                       type="number" min="1970" max="2099" placeholder="z. B. 2024" />
+                            </div>
+                            <div class="col-sm-6">
+                                <label asp-for="Spielmodus" class="form-label">Spielmodus</label>
+                                <select asp-for="Spielmodus" class="form-select">
+                                    <option value="">-- Nicht angegeben --</option>
+                                    <option value="Singleplayer">Singleplayer</option>
+                                    <option value="Multiplayer">Multiplayer</option>
+                                    <option value="Koop">Koop</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div>
+                            <label for="genresText" class="form-label">Genres</label>
+                            <input type="text"
+                                   id="genresText"
+                                   class="form-control"
+                                   placeholder="Action, RPG, Adventure"
+                                   value="@(Model?.Genres != null ? string.Join(", ", Model.Genres) : "")" />
+                            <div class="form-text">Mehrere Genres mit Komma trennen.</div>
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+
+            @* ── Rechte Spalte: Backlog-Einstellungen ── *@
+            <div class="col-md-6">
+                <div class="surface-panel h-100">
+                    <div class="card-header px-3 py-2 d-flex align-items-center gap-2">
+                        <i class="bi bi-list-check text-accent" aria-hidden="true"></i>
+                        <span>Backlog-Einstellungen</span>
+                    </div>
+                    <div class="p-3 d-flex flex-column gap-3">
+
+                        <div>
+                            <label asp-for="BenutzerId" class="form-label">Benutzer</label>
+                            <select asp-for="BenutzerId" asp-items="ViewBag.BenutzerId" class="form-select">
+                                <option value="">— Benutzer wählen —</option>
+                            </select>
+                            <span asp-validation-for="BenutzerId" class="text-danger small"></span>
+                        </div>
+
+                        <div>
+                            <label asp-for="PlattformId" class="form-label">Plattform</label>
+                            <select asp-for="PlattformId" asp-items="ViewBag.PlattformId" class="form-select">
+                                <option value="">— Keine —</option>
+                            </select>
+                        </div>
+
+                        <div>
+                            <label asp-for="StatusId" class="form-label">Status</label>
+                            <select asp-for="StatusId" asp-items="ViewBag.StatusId" class="form-select">
+                                <option value="">— Status wählen —</option>
+                            </select>
+                            <span asp-validation-for="StatusId" class="text-danger small"></span>
+                        </div>
+
+                        <div>
+                            <label asp-for="PrioritaetId" class="form-label">Priorität</label>
+                            <select asp-for="PrioritaetId" asp-items="ViewBag.PrioritaetId" class="form-select">
+                                <option value="">— Priorität wählen —</option>
+                            </select>
+                        </div>
+
+                        <div>
+                            <label asp-for="StoreId" class="form-label">Store</label>
+                            <select asp-for="StoreId" asp-items="ViewBag.StoreId" class="form-select">
+                                <option value="">— Store wählen —</option>
+                            </select>
+                        </div>
+
+                        <div>
+                            <label asp-for="Bewertung" class="form-label">Bewertung (1–10)</label>
+                            <input asp-for="Bewertung" class="form-control"
+                                   type="number" min="1" max="10" placeholder="optional" />
+                        </div>
+
+                        <div>
+                            <label asp-for="Notizen" class="form-label">Notizen</label>
+                            <textarea asp-for="Notizen" class="form-control" rows="3"
+                                      placeholder="Eigene Notizen zum Spiel …"></textarea>
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+        @* ── Submit ── *@
+        <div class="d-flex justify-content-between align-items-center mt-4">
+            <a asp-action="Auswahlseite" class="btn btn-outline-secondary">
+                <i class="bi bi-arrow-left me-1" aria-hidden="true"></i>Zurück zur Auswahl
+            </a>
+            <button type="submit" class="btn btn-primary">
+                <i class="bi bi-save me-1" aria-hidden="true"></i>Spiel speichern
+            </button>
+        </div>
+
+    </form>
+
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+
+    <script>
+        // ── Steam laden ──────────────────────────────────────────────────────
+        document.getElementById('btnSteamLaden')?.addEventListener('click', async function () {
+            const url = document.getElementById('steamUrl').value.trim();
+            if (!url) return;
+
+            document.getElementById('steamSpinner').classList.remove('d-none');
+            document.getElementById('steamFehler').classList.add('d-none');
+
+            try {
+                const response = await fetch('/Spiel/SteamLaden?url=' + encodeURIComponent(url));
+                const result = await response.json();
+
+                if (result.success) {
+                    const d = result.daten;
+                    document.getElementById('Titel').value = d.titel || '';
+                    document.getElementById('Beschreibung').value = d.beschreibung || '';
+                    document.getElementById('BildUrl').value = d.bildUrl || '';
+                    document.getElementById('ReleaseJahr').value = d.releaseJahr || '';
+                    document.getElementById('genresText').value = (d.genres || []).join(', ');
+                    aktualisiereBildVorschau(d.bildUrl);
+                } else {
+                    const fehlerEl = document.getElementById('steamFehler');
+                    fehlerEl.textContent = result.fehler || 'Unbekannter Fehler.';
+                    fehlerEl.classList.remove('d-none');
+                }
+            } catch (e) {
+                const fehlerEl = document.getElementById('steamFehler');
+                fehlerEl.textContent = 'Fehler beim Laden. Bitte prüfe die URL und versuche es erneut.';
+                fehlerEl.classList.remove('d-none');
+            } finally {
+                document.getElementById('steamSpinner').classList.add('d-none');
+            }
+        });
+
+        // ── BildUrl Vorschau ─────────────────────────────────────────────────
+        document.getElementById('BildUrl')?.addEventListener('input', function () {
+            aktualisiereBildVorschau(this.value);
+        });
+
+        function aktualisiereBildVorschau(url) {
+            const img = document.getElementById('bildVorschau');
+            if (!img) return;
+            img.src = url || '';
+            img.classList.toggle('d-none', !url);
+        }
+
+        // ── Genres: hidden inputs beim Submit erzeugen ───────────────────────
+        document.querySelector('form')?.addEventListener('submit', function () {
+            const text = document.getElementById('genresText').value;
+            const genres = text.split(',').map(g => g.trim()).filter(g => g.length > 0);
+
+            // Bestehende hidden inputs entfernen
+            document.querySelectorAll('input[name="Genres"]').forEach(el => el.remove());
+
+            // Neue hinzufügen
+            genres.forEach(function (g) {
+                const input = document.createElement('input');
+                input.type = 'hidden';
+                input.name = 'Genres';
+                input.value = g;
+                document.querySelector('form').appendChild(input);
+            });
+        });
+    </script>
+}

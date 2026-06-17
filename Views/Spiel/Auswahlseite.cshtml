@@ -1,0 +1,58 @@
+@{
+    ViewData["Title"] = "Spiel hinzufügen";
+}
+
+<div class="container py-5">
+    <div class="col-md-8 mx-auto">
+
+        <div class="text-center mb-5">
+            <p class="typeplate mb-2">Neuer Eintrag</p>
+            <h1 class="mb-2">Spiel hinzufügen</h1>
+            <p class="text-secondary2">Wähle, wie du dein Spiel hinzufügen möchtest.</p>
+        </div>
+
+        <div class="row g-4 justify-content-center stagger">
+
+            @* ── Steam-Panel ── *@
+            <div class="col-md-6">
+                <a asp-controller="Spiel" asp-action="Hinzufuegen" asp-route-modus="steam"
+                   class="card h-100 d-block text-decoration-none">
+                    <div class="card-body text-center p-4 d-flex flex-column">
+                        <div class="text-volt mb-3 display-3">
+                            <i class="bi bi-steam" aria-hidden="true"></i>
+                        </div>
+                        <h2 class="card-title h4 mb-2">Aus Steam importieren</h2>
+                        <p class="card-text mb-4">
+                            Füge deinen Steam-Link ein – Titel, Beschreibung, Bild und Genres
+                            werden automatisch geladen.
+                        </p>
+                        <span class="btn btn-outline-volt mt-auto">
+                            <i class="bi bi-steam me-1" aria-hidden="true"></i>Steam-Import starten
+                        </span>
+                    </div>
+                </a>
+            </div>
+
+            @* ── Manuell-Panel ── *@
+            <div class="col-md-6">
+                <a asp-controller="Spiel" asp-action="Hinzufuegen" asp-route-modus="manuell"
+                   class="card h-100 d-block text-decoration-none">
+                    <div class="card-body text-center p-4 d-flex flex-column">
+                        <div class="text-accent mb-3 display-3">
+                            <i class="bi bi-pencil-square" aria-hidden="true"></i>
+                        </div>
+                        <h2 class="card-title h4 mb-2">Manuell anlegen</h2>
+                        <p class="card-text mb-4">
+                            Trage alle Spieldetails selbst ein – ideal für PS5, Switch
+                            und andere Plattformen.
+                        </p>
+                        <span class="btn btn-primary mt-auto">
+                            <i class="bi bi-pencil-square me-1" aria-hidden="true"></i>Manuell anlegen
+                        </span>
+                    </div>
+                </a>
+            </div>
+
+        </div>
+    </div>
+</div>

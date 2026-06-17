@@ -1,0 +1,179 @@
+@{
+    ViewData["Title"] = "Verwaltung";
+    var plattformen = ViewBag.Plattformen as List<spielbacklog_Oehler_Ruben.Models.Plattform>;
+    var stores      = ViewBag.Stores      as List<spielbacklog_Oehler_Ruben.Models.Store>;
+    var benutzer    = ViewBag.Benutzer    as List<spielbacklog_Oehler_Ruben.Models.Benutzer>;
+}
+
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+    <h1 class="mb-0">
+        <i class="bi bi-gear-fill" aria-hidden="true"></i> Verwaltung
+    </h1>
+    <a asp-action="SteamTutorial" class="btn btn-outline-volt">
+        <i class="bi bi-question-circle" aria-hidden="true"></i> Steam verbinden
+    </a>
+</div>
+
+@if (TempData["ImportErgebnis"] != null)
+{
+    <div class="alert alert-success mb-4" role="alert">
+        <i class="bi bi-check-circle" aria-hidden="true"></i> @TempData["ImportErgebnis"]
+    </div>
+}
+
+<div class="row g-4">
+
+    @* ── Plattformen ── *@
+    <div class="col-md-4">
+        <div class="card surface-panel h-100">
+            <div class="card-body">
+                <h2 class="card-title h5 mb-3 text-accent">
+                    <i class="bi bi-pc-display" aria-hidden="true"></i> Plattformen
+                </h2>
+
+                <ul class="list-unstyled mb-3">
+                    @foreach (var p in plattformen!)
+                    {
+                        <li class="d-flex justify-content-between align-items-center gap-2 py-2 border-bottom" style="border-color:var(--edge)!important;">
+                            <span>@p.Name
+                                @if (!string.IsNullOrEmpty(p.Hersteller))
+                                {
+                                    <small class="text-secondary2"> · @p.Hersteller</small>
+                                }
+                            </span>
+                            <form asp-action="PlattformLoeschen" method="post" class="d-inline">
+                                <input type="hidden" name="id" value="@p.PlattformId" />
+                                <button type="submit" class="btn btn-sm btn-outline-danger btn-icon" aria-label="Plattform @p.Name löschen">
+                                    <i class="bi bi-trash" aria-hidden="true"></i>
+                                </button>
+                            </form>
+                        </li>
+                    }
+                </ul>
+
+                <form asp-action="PlattformHinzufuegen" method="post">
+                    <input name="name" class="form-control mb-2" placeholder="Name (z.B. PS5)" required />
+                    <input name="hersteller" class="form-control mb-2" placeholder="Hersteller (optional)" />
+                    <button type="submit" class="btn btn-primary w-100">
+                        <i class="bi bi-plus-lg" aria-hidden="true"></i> Hinzufügen
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    @* ── Stores ── *@
+    <div class="col-md-4">
+        <div class="card surface-panel h-100">
+            <div class="card-body">
+                <h2 class="card-title h5 mb-3 text-accent">
+                    <i class="bi bi-bag" aria-hidden="true"></i> Stores
+                </h2>
+
+                <ul class="list-unstyled mb-3">
+                    @foreach (var s in stores!)
+                    {
+                        <li class="d-flex justify-content-between align-items-center gap-2 py-2 border-bottom" style="border-color:var(--edge)!important;">
+                            <span>@s.Name</span>
+                            <form asp-action="StoreLoeschen" method="post" class="d-inline">
+                                <input type="hidden" name="id" value="@s.StoreId" />
+                                <button type="submit" class="btn btn-sm btn-outline-danger btn-icon" aria-label="Store @s.Name löschen">
+                                    <i class="bi bi-trash" aria-hidden="true"></i>
+                                </button>
+                            </form>
+                        </li>
+                    }
+                </ul>
+
+                <form asp-action="StoreHinzufuegen" method="post">
+                    <input name="name" class="form-control mb-2" placeholder="Name (z.B. GOG)" required />
+                    <input name="url" class="form-control mb-2" placeholder="URL (optional)" />
+                    <button type="submit" class="btn btn-primary w-100">
+                        <i class="bi bi-plus-lg" aria-hidden="true"></i> Hinzufügen
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    @* ── Benutzer ── *@
+    <div class="col-md-4">
+        <div class="card surface-panel h-100">
+            <div class="card-body">
+                <h2 class="card-title h5 mb-3 text-accent">
+                    <i class="bi bi-person" aria-hidden="true"></i> Benutzer
+                </h2>
+
+                <ul class="list-unstyled mb-3">
+                    @foreach (var b in benutzer!)
+                    {
+                        <li class="d-flex justify-content-between align-items-center gap-2 py-2 border-bottom" style="border-color:var(--edge)!important;">
+                            <span>@b.Benutzername
+                                <small class="text-secondary2"> · @b.Email</small>
+                            </span>
+                            <form asp-action="BenutzerLoeschen" method="post" class="d-inline">
+                                <input type="hidden" name="id" value="@b.BenutzerId" />
+                                <button type="submit" class="btn btn-sm btn-outline-danger btn-icon" aria-label="Benutzer @b.Benutzername löschen">
+                                    <i class="bi bi-trash" aria-hidden="true"></i>
+                                </button>
+                            </form>
+                        </li>
+                    }
+                </ul>
+
+                <form asp-action="BenutzerHinzufuegen" method="post">
+                    <input name="benutzername" class="form-control mb-2" placeholder="Name (z.B. Ruben)" required />
+                    <input name="email" type="email" class="form-control mb-2" placeholder="E-Mail" required />
+                    <button type="submit" class="btn btn-primary w-100">
+                        <i class="bi bi-plus-lg" aria-hidden="true"></i> Hinzufügen
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    @* ── Steam-Bibliothek Import ── *@
+    <div class="col-12">
+        <div class="card surface-panel">
+            <div class="card-body">
+                <h2 class="card-title h5 mb-2 text-accent">
+                    <i class="bi bi-steam" aria-hidden="true"></i> Steam-Bibliothek importieren
+                </h2>
+                <p class="text-secondary2 mb-3">
+                    Importiert alle Spiele aus deiner Steam-Bibliothek. Bereits vorhandene Spiele werden übersprungen.
+                </p>
+                <form asp-action="SteamBibliothekImportieren" method="post">
+                    <div class="row g-3">
+                        <div class="col-md-4">
+                            <label class="form-label" for="steamId">Steam ID</label>
+                            <input id="steamId" name="steamId" class="form-control" placeholder="z.B. 76561198..." required />
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label" for="apiKey">Steam API Key</label>
+                            <input id="apiKey" name="apiKey" class="form-control" placeholder="store.steampowered.com/dev/apikey" required />
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label" for="benutzerId">Benutzer</label>
+                            <select id="benutzerId" name="benutzerId" class="form-select" required>
+                                <option value="">Benutzer auswählen…</option>
+                                @foreach (var b in benutzer!)
+                                {
+                                    <option value="@b.BenutzerId">@b.Benutzername</option>
+                                }
+                            </select>
+                        </div>
+                        <div class="col-12">
+                            <button type="submit" class="btn btn-primary px-4">
+                                <i class="bi bi-download" aria-hidden="true"></i> Bibliothek importieren
+                            </button>
+                        </div>
+                    </div>
+                </form>
+                <p class="typeplate text-secondary2 mt-3 mb-0">
+                    Dein Steam-Profil muss auf öffentlich gestellt sein. Status wird automatisch gesetzt: nie gespielt = Geplant, zuletzt vor 30+ Tagen = Abgeschlossen, kürzlich gespielt = Spielt.
+                </p>
+            </div>
+        </div>
+    </div>
+
+</div>

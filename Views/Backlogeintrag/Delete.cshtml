@@ -1,81 +1,98 @@
 @model spielbacklog_Oehler_Ruben.Models.Backlogeintrag
-
 @{
-    ViewData["Title"] = "Delete";
+    ViewData["Title"] = "Eintrag löschen";
 }
 
-<h1>Delete</h1>
+<!-- Zurück-Link -->
+<div class="mb-4">
+    <a asp-action="Index" class="btn btn-outline-secondary btn-sm">
+        <i class="bi bi-arrow-left" aria-hidden="true"></i> Zurück zum Backlog
+    </a>
+</div>
 
-<h3>Are you sure you want to delete this?</h3>
-<div>
-    <h4>Backlogeintrag</h4>
-    <hr />
-    <dl class="row">
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.Bewertung)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.Bewertung)
-        </dd>
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.Notizen)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.Notizen)
-        </dd>
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.AngelegtAm)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.AngelegtAm)
-        </dd>
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.AktualisiertAm)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.AktualisiertAm)
-        </dd>
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.Benutzer)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.Benutzer.BenutzerId)
-        </dd>
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.Plattform)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.Plattform.PlattformId)
-        </dd>
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.Prioritaet)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.Prioritaet.PrioritaetId)
-        </dd>
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.Spiel)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.Spiel.SpielId)
-        </dd>
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.Status)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.Status.StatusId)
-        </dd>
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.Store)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.Store.StoreId)
-        </dd>
-    </dl>
-    
-    <form asp-action="Delete">
-        <input type="hidden" asp-for="BacklogEintragId" />
-        <input type="submit" value="Delete" class="btn btn-danger" /> |
-        <a asp-action="Index">Back to List</a>
-    </form>
+<h1 class="mb-4">Eintrag löschen</h1>
+
+<div class="row justify-content-center animate-fade-in">
+    <div class="col-md-7 col-lg-6">
+        <div class="surface-panel">
+
+            <!-- Header -->
+            <div class="card-header p-3">
+                <span class="typeplate text-accent">
+                    <i class="bi bi-exclamation-triangle" aria-hidden="true"></i> Wirklich löschen?
+                </span>
+            </div>
+
+            <!-- Body -->
+            <div class="p-4">
+
+                <!-- Spielbild -->
+                @if (!string.IsNullOrEmpty(Model.Spiel?.BildUrl))
+                {
+                    <div class="text-center mb-3">
+                        <img src="@Model.Spiel.BildUrl" class="img-fluid"
+                             alt="@Model.Spiel.Titel"
+                             style="max-height: 180px; object-fit: cover;" />
+                    </div>
+                }
+                else
+                {
+                    <div class="game-card__placeholder surface-elevated mb-3" style="height: 140px;">
+                        <i class="bi bi-controller" aria-hidden="true"></i>
+                    </div>
+                }
+
+                <!-- Spieltitel -->
+                <h2 class="game-card__title text-center mb-3">@Model.Spiel?.Titel</h2>
+
+                <!-- Info-Liste -->
+                <dl class="surface-elevated p-3 row mb-3">
+                    <dt class="col-5 typeplate">Status</dt>
+                    <dd class="col-7">@(Model.Status?.Name ?? "–")</dd>
+
+                    <dt class="col-5 typeplate">Plattform</dt>
+                    <dd class="col-7">@(Model.Plattform?.Name ?? "–")</dd>
+
+                    <dt class="col-5 typeplate">Priorität</dt>
+                    <dd class="col-7">@(Model.Prioritaet?.Name ?? "–")</dd>
+
+                    <dt class="col-5 typeplate">Bewertung</dt>
+                    <dd class="col-7">
+                        @if (Model.Bewertung.HasValue)
+                        {
+                            <span class="text-volt">
+                                <i class="bi bi-star-fill" aria-hidden="true"></i> @Model.Bewertung / 10
+                            </span>
+                        }
+                        else
+                        {
+                            <span class="text-secondary2">–</span>
+                        }
+                    </dd>
+
+                    <dt class="col-5 typeplate">Hinzugefügt am</dt>
+                    <dd class="col-7 mb-0">@Model.AngelegtAm.ToString("dd.MM.yyyy")</dd>
+                </dl>
+
+                <!-- Warnhinweis -->
+                <div class="alert alert-danger mb-0" role="alert">
+                    <i class="bi bi-exclamation-triangle" aria-hidden="true"></i>
+                    <strong>Achtung:</strong> Diese Aktion löscht den Backlogeintrag und alle zugehörigen Spielsessions dauerhaft. Dies kann nicht rückgängig gemacht werden.
+                </div>
+            </div>
+
+            <!-- Footer mit Buttons -->
+            <div class="card-footer d-flex justify-content-between align-items-center gap-2 p-3">
+                <form asp-action="Delete" class="d-inline">
+                    <input type="hidden" asp-for="BacklogEintragId" />
+                    <button type="submit" class="btn btn-danger">
+                        <i class="bi bi-trash" aria-hidden="true"></i> Ja, löschen
+                    </button>
+                </form>
+                <a asp-action="Index" class="btn btn-outline-secondary">
+                    <i class="bi bi-x-lg" aria-hidden="true"></i> Abbrechen
+                </a>
+            </div>
+        </div>
+    </div>
 </div>

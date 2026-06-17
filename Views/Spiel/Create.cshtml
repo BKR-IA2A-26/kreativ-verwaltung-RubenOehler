@@ -1,4 +1,4 @@
-@model spielbacklog_Oehler_Ruben.Models.Spiel
+﻿@model spielbacklog_Oehler_Ruben.Models.Spiel
 
 @{
     ViewData["Title"] = "Create";
@@ -44,5 +44,7 @@
 </div>
 
 @section Scripts {
-    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+    <partial name="_ValidationScriptsPartial" />
 }
+
+

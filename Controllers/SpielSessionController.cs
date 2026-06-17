@@ -46,9 +46,15 @@ namespace spielbacklog_Oehler_Ruben.Controllers
         }
 
         // GET: SpielSession/Create
-        public IActionResult Create()
+        public IActionResult Create(ulong? backlogEintragId)
         {
-            ViewData["BacklogEintragId"] = new SelectList(_context.Backlogeintrags, "BacklogEintragId", "BacklogEintragId");
+            ViewData["BacklogEintragId"] = new SelectList(
+                _context.Backlogeintrags
+                    .Include(b => b.Spiel)
+                    .Select(b => new { b.BacklogEintragId, Titel = b.Spiel.Titel })
+                    .ToList(),
+                "BacklogEintragId", "Titel", backlogEintragId);
+            ViewData["VorausgewaehlteBacklogId"] = backlogEintragId;
             return View();
         }
 
@@ -59,13 +65,26 @@ namespace spielbacklog_Oehler_Ruben.Controllers
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Create([Bind("SessionId,BacklogEintragId,Datum,MinutenGespielt,Kommentar")] Spielsession spielsession)
         {
+            ModelState.Remove("BacklogEintrag");
+
             if (ModelState.IsValid)
             {
                 _context.Add(spielsession);
+
+                // Status auf "Spielt" setzen wenn aktuell noch "Geplant"
+                var eintrag = await _context.Backlogeintrags.FindAsync(spielsession.BacklogEintragId);
+                if (eintrag != null && eintrag.StatusId == 1)
+                    eintrag.StatusId = 2;
+
                 await _context.SaveChangesAsync();
-                return RedirectToAction(nameof(Index));
+                return RedirectToAction("Details", "Backlogeintrag", new { id = spielsession.BacklogEintragId });
             }
-            ViewData["BacklogEintragId"] = new SelectList(_context.Backlogeintrags, "BacklogEintragId", "BacklogEintragId", spielsession.BacklogEintragId);
+            ViewData["BacklogEintragId"] = new SelectList(
+                _context.Backlogeintrags
+                    .Include(b => b.Spiel)
+                    .Select(b => new { b.BacklogEintragId, Titel = b.Spiel.Titel })
+                    .ToList(),
+                "BacklogEintragId", "Titel", spielsession.BacklogEintragId);
             return View(spielsession);
         }
 
@@ -82,7 +101,12 @@ namespace spielbacklog_Oehler_Ruben.Controllers
             {
                 return NotFound();
             }
-            ViewData["BacklogEintragId"] = new SelectList(_context.Backlogeintrags, "BacklogEintragId", "BacklogEintragId", spielsession.BacklogEintragId);
+            ViewData["BacklogEintragId"] = new SelectList(
+                _context.Backlogeintrags
+                    .Include(b => b.Spiel)
+                    .Select(b => new { b.BacklogEintragId, Titel = b.Spiel.Titel })
+                    .ToList(),
+                "BacklogEintragId", "Titel", spielsession.BacklogEintragId);
             return View(spielsession);
         }
 
@@ -93,10 +117,7 @@ namespace spielbacklog_Oehler_Ruben.Controllers
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Edit(ulong id, [Bind("SessionId,BacklogEintragId,Datum,MinutenGespielt,Kommentar")] Spielsession spielsession)
         {
-            if (id != spielsession.SessionId)
-            {
-                return NotFound();
-            }
+            if (id != spielsession.SessionId) return NotFound();
 
             if (ModelState.IsValid)
             {
@@ -108,17 +129,18 @@ namespace spielbacklog_Oehler_Ruben.Controllers
                 catch (DbUpdateConcurrencyException)
                 {
                     if (!SpielsessionExists(spielsession.SessionId))
-                    {
                         return NotFound();
-                    }
                     else
-                    {
                         throw;
-                    }
                 }
-                return RedirectToAction(nameof(Index));
+                return RedirectToAction("Details", "Backlogeintrag", new { id = spielsession.BacklogEintragId });
             }
-            ViewData["BacklogEintragId"] = new SelectList(_context.Backlogeintrags, "BacklogEintragId", "BacklogEintragId", spielsession.BacklogEintragId);
+            ViewData["BacklogEintragId"] = new SelectList(
+                _context.Backlogeintrags
+                    .Include(b => b.Spiel)
+                    .Select(b => new { b.BacklogEintragId, Titel = b.Spiel.Titel })
+                    .ToList(),
+                "BacklogEintragId", "Titel", spielsession.BacklogEintragId);
             return View(spielsession);
         }
 

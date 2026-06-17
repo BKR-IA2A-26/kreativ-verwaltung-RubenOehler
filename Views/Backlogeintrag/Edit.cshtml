@@ -1,74 +1,134 @@
-@model spielbacklog_Oehler_Ruben.Models.Backlogeintrag
-
+@model spielbacklog_Oehler_Ruben.Models.ViewModels.BacklogeintragBearbeitenViewModel
 @{
-    ViewData["Title"] = "Edit";
+    ViewData["Title"] = "Bearbeiten – " + Model.SpielTitel;
 }
 
-<h1>Edit</h1>
+<!-- Zurück-Link -->
+<div class="mb-4">
+    <a asp-action="Details" asp-route-id="@Model.BacklogEintragId"
+       class="btn btn-outline-secondary btn-sm">
+        <i class="bi bi-arrow-left" aria-hidden="true"></i> Zurück zu Details
+    </a>
+</div>
 
-<h4>Backlogeintrag</h4>
-<hr />
-<div class="row">
+<h1 class="mb-4">Eintrag bearbeiten</h1>
+
+<div class="row g-4 animate-fade-in">
+
+    <!-- Linke Spalte: Spielinfos (readonly) -->
     <div class="col-md-4">
-        <form asp-action="Edit">
-            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
-            <input type="hidden" asp-for="BacklogEintragId" />
-            <div class="form-group">
-                <label asp-for="BenutzerId" class="control-label"></label>
-                <select asp-for="BenutzerId" class="form-control" asp-items="ViewBag.BenutzerId"></select>
-                <span asp-validation-for="BenutzerId" class="text-danger"></span>
+        <div class="surface-panel p-3">
+            @if (!string.IsNullOrEmpty(Model.SpielBildUrl))
+            {
+                <img src="@Model.SpielBildUrl" class="img-fluid w-100"
+                     alt="@Model.SpielTitel"
+                     style="max-height: 220px; object-fit: cover;" />
+            }
+            else
+            {
+                <div class="game-card__placeholder surface-elevated" style="height: 180px;">
+                    <i class="bi bi-controller" aria-hidden="true"></i>
+                </div>
+            }
+
+            <h2 class="game-card__title mt-3 mb-1">@Model.SpielTitel</h2>
+
+            @if (Model.SpielReleaseJahr.HasValue)
+            {
+                <p class="game-card__meta mb-2">
+                    <i class="bi bi-calendar-event" aria-hidden="true"></i>
+                    <span class="text-secondary2">@Model.SpielReleaseJahr</span>
+                </p>
+            }
+
+            <p class="typeplate mb-0 mt-3 pt-3" style="border-top: 1px solid var(--edge);">
+                Spielinfos können hier nicht bearbeitet werden.
+            </p>
+        </div>
+    </div>
+
+    <!-- Rechte Spalte: Formular -->
+    <div class="col-md-8">
+        <div class="surface-panel">
+            <div class="card-header p-3">
+                <span class="typeplate">Backlog-Details bearbeiten</span>
             </div>
-            <div class="form-group">
-                <label asp-for="SpielId" class="control-label"></label>
-                <select asp-for="SpielId" class="form-control" asp-items="ViewBag.SpielId"></select>
-                <span asp-validation-for="SpielId" class="text-danger"></span>
+            <div class="p-4">
+                <form asp-action="Edit">
+                    <div asp-validation-summary="ModelOnly" class="alert alert-danger mb-3" role="alert"></div>
+                    <input type="hidden" asp-for="BacklogEintragId" />
+
+                    <div class="row g-3">
+
+                        <!-- Status -->
+                        <div class="col-md-6">
+                            <label asp-for="StatusId" class="form-label">Status <span class="text-accent">*</span></label>
+                            <select asp-for="StatusId" class="form-select"
+                                    asp-items="@(ViewBag.StatusId as SelectList)">
+                                <option value="">-- Status wählen --</option>
+                            </select>
+                            <span asp-validation-for="StatusId" class="text-danger small"></span>
+                        </div>
+
+                        <!-- Priorität -->
+                        <div class="col-md-6">
+                            <label asp-for="PrioritaetId" class="form-label">Priorität</label>
+                            <select asp-for="PrioritaetId" class="form-select"
+                                    asp-items="@(ViewBag.PrioritaetId as SelectList)">
+                                <option value="">-- Keine Priorität --</option>
+                            </select>
+                        </div>
+
+                        <!-- Plattform -->
+                        <div class="col-md-6">
+                            <label asp-for="PlattformId" class="form-label">Plattform</label>
+                            <select asp-for="PlattformId" class="form-select"
+                                    asp-items="@(ViewBag.PlattformId as SelectList)">
+                                <option value="">-- Keine Plattform --</option>
+                            </select>
+                        </div>
+
+                        <!-- Store -->
+                        <div class="col-md-6">
+                            <label asp-for="StoreId" class="form-label">Store</label>
+                            <select asp-for="StoreId" class="form-select"
+                                    asp-items="@(ViewBag.StoreId as SelectList)">
+                                <option value="">-- Kein Store --</option>
+                            </select>
+                        </div>
+
+                        <!-- Bewertung -->
+                        <div class="col-md-4">
+                            <label asp-for="Bewertung" class="form-label">Bewertung (1–10)</label>
+                            <input asp-for="Bewertung" type="number" min="1" max="10"
+                                   class="form-control" placeholder="z.B. 8" />
+                            <span asp-validation-for="Bewertung" class="text-danger small"></span>
+                        </div>
+
+                        <!-- Notizen -->
+                        <div class="col-12">
+                            <label asp-for="Notizen" class="form-label">Notizen</label>
+                            <textarea asp-for="Notizen" class="form-control" rows="4"
+                                      placeholder="Eigene Notizen, Gedanken oder Eindrücke zum Spiel..."></textarea>
+                        </div>
+                    </div>
+
+                    <!-- Buttons -->
+                    <div class="d-flex gap-2 mt-4 pt-3" style="border-top: 1px solid var(--edge);">
+                        <button type="submit" class="btn btn-primary">
+                            <i class="bi bi-save" aria-hidden="true"></i> Speichern
+                        </button>
+                        <a asp-action="Details" asp-route-id="@Model.BacklogEintragId"
+                           class="btn btn-outline-secondary">
+                            <i class="bi bi-x-lg" aria-hidden="true"></i> Abbrechen
+                        </a>
+                    </div>
+                </form>
             </div>
-            <div class="form-group">
-                <label asp-for="PlattformId" class="control-label"></label>
-                <select asp-for="PlattformId" class="form-control" asp-items="ViewBag.PlattformId"></select>
-                <span asp-validation-for="PlattformId" class="text-danger"></span>
-            </div>
-            <div class="form-group">
-                <label asp-for="StoreId" class="control-label"></label>
-                <select asp-for="StoreId" class="form-control" asp-items="ViewBag.StoreId"></select>
-                <span asp-validation-for="StoreId" class="text-danger"></span>
-            </div>
-            <div class="form-group">
-                <label asp-for="StatusId" class="control-label"></label>
-                <select asp-for="StatusId" class="form-control" asp-items="ViewBag.StatusId"></select>
-                <span asp-validation-for="StatusId" class="text-danger"></span>
-            </div>
-            <div class="form-group">
-                <label asp-for="PrioritaetId" class="control-label"></label>
-                <select asp-for="PrioritaetId" class="form-control" asp-items="ViewBag.PrioritaetId"></select>
-                <span asp-validation-for="PrioritaetId" class="text-danger"></span>
-            </div>
-            <div class="form-group">
-                <label asp-for="Bewertung" class="control-label"></label>
-                <input asp-for="Bewertung" class="form-control" />
-                <span asp-validation-for="Bewertung" class="text-danger"></span>
-            </div>
-            <div class="form-group">
-                <label asp-for="Notizen" class="control-label"></label>
-                <input asp-for="Notizen" class="form-control" />
-                <span asp-validation-for="Notizen" class="text-danger"></span>
-            </div>
-            <div class="form-group">
-                <label asp-for="AngelegtAm" class="control-label"></label>
-                <input asp-for="AngelegtAm" class="form-control" />
-                <span asp-validation-for="AngelegtAm" class="text-danger"></span>
-            </div>
-            <div class="form-group">
-                <input type="submit" value="Save" class="btn btn-primary" />
-            </div>
-        </form>
+        </div>
     </div>
 </div>
 
-<div>
-    <a asp-action="Index">Back to List</a>
-</div>
-
 @section Scripts {
-    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+    <partial name="_ValidationScriptsPartial" />
 }
