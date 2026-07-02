@@ -145,14 +145,14 @@
     </div>
 }
 
-@* ───── Als nächstes geplant ───── *@
-@if (Model.Geplant_Liste.Any())
+@* ───── Pausiert ───── *@
+@if (Model.Pausiert_Liste.Any())
 {
     <h2 class="font-head mb-3">
-        <i class="bi bi-list-task text-secondary2" aria-hidden="true"></i> Als nächstes geplant
+        <i class="bi bi-pause-circle text-warning" aria-hidden="true"></i> Pausiert
     </h2>
     <div class="row row-cols-2 row-cols-md-3 row-cols-lg-6 g-3 stagger mb-5">
-        @foreach (var item in Model.Geplant_Liste)
+        @foreach (var item in Model.Pausiert_Liste)
         {
             <div class="col">
                 <a asp-controller="Backlogeintrag" asp-action="Details" asp-route-id="@item.BacklogEintragId"
@@ -183,7 +183,7 @@
     </div>
 }
 
-@if (!Model.AmSpielen_Liste.Any() && !Model.Geplant_Liste.Any())
+@if (!Model.AmSpielen_Liste.Any() && !Model.Pausiert_Liste.Any())
 {
     @* ───── Empty State ───── *@
     <div class="text-center py-5">

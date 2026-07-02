@@ -34,6 +34,14 @@ namespace spielbacklog_Oehler_Ruben.Controllers
                     .OrderByDescending(b => b.AktualisiertAm)
                     .Take(6)
                     .ToListAsync(),
+                Pausiert_Liste = await _context.Backlogeintrags
+                    .Include(b => b.Spiel)
+                    .Include(b => b.Status)
+                    .Include(b => b.Plattform)
+                    .Where(b => b.Status.Name == "Pausiert")
+                    .OrderByDescending(b => b.AktualisiertAm)
+                    .Take(6)
+                    .ToListAsync(),
                 Geplant_Liste = await _context.Backlogeintrags
                     .Include(b => b.Spiel)
                     .Include(b => b.Status)

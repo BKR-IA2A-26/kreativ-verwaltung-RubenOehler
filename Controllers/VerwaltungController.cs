@@ -115,7 +115,8 @@ namespace spielbacklog_Oehler_Ruben.Controllers
                 .FirstOrDefaultAsync(s => s.Name.ToLower().Contains("steam"));
             ulong? steamStoreId = steamStore?.StoreId;
 
-            var grenze = DateTimeOffset.UtcNow.AddDays(-30).ToUnixTimeSeconds();
+            var grenze30 = DateTimeOffset.UtcNow.AddDays(-30).ToUnixTimeSeconds();
+            var grenze80 = DateTimeOffset.UtcNow.AddDays(-80).ToUnixTimeSeconds();
             int anzahl = 0;
 
             foreach (var spiel in bibliothek)
@@ -143,11 +144,13 @@ namespace spielbacklog_Oehler_Ruben.Controllers
 
                 byte statusId;
                 if (spiel.RtimeLastPlayed == 0)
-                    statusId = 1;
-                else if (spiel.RtimeLastPlayed >= grenze)
-                    statusId = 2;
+                    statusId = 1; // Geplant
+                else if (spiel.RtimeLastPlayed >= grenze30)
+                    statusId = 2; // Spielt (letzte 30 Tage)
+                else if (spiel.RtimeLastPlayed >= grenze80)
+                    statusId = 5; // Pausiert (30–80 Tage)
                 else
-                    statusId = 3;
+                    statusId = 3; // Abgeschlossen (älter als 80 Tage)
 
                 var eintrag = new Backlogeintrag
                 {
@@ -183,6 +186,57 @@ namespace spielbacklog_Oehler_Ruben.Controllers
 
             await _context.SaveChangesAsync();
             TempData["ImportErgebnis"] = $"{anzahl} Spiele importiert.";
+            return RedirectToAction(nameof(Index));
+        }
+
+        // ── Steam-Status aktualisieren ─────────────────────────────────────────────
+        [HttpPost]
+        public async Task<IActionResult> SteamStatusAktualisieren(string steamId, string apiKey, ulong benutzerId)
+        {
+            var bibliothek = await _steamBibliothekService.LadeBibliothekAsync(steamId, apiKey);
+
+            if (bibliothek.Count == 0)
+            {
+                TempData["ImportErgebnis"] = "Steam nicht erreichbar oder keine Spiele gefunden.";
+                return RedirectToAction(nameof(Index));
+            }
+
+            var grenze30 = DateTimeOffset.UtcNow.AddDays(-30).ToUnixTimeSeconds();
+            var grenze80 = DateTimeOffset.UtcNow.AddDays(-80).ToUnixTimeSeconds();
+
+            var eintraege = await _context.Backlogeintrags
+                .Include(e => e.Spiel)
+                .Where(e => e.BenutzerId == benutzerId)
+                .ToListAsync();
+
+            int aktualisiert = 0;
+
+            foreach (var eintrag in eintraege)
+            {
+                var steamSpiel = bibliothek.FirstOrDefault(s =>
+                    s.Name.Equals(eintrag.Spiel.Titel, StringComparison.OrdinalIgnoreCase));
+
+                if (steamSpiel == null) continue;
+
+                byte neuerStatus;
+                if (steamSpiel.RtimeLastPlayed == 0)
+                    neuerStatus = 1; // Geplant
+                else if (steamSpiel.RtimeLastPlayed >= grenze30)
+                    neuerStatus = 2; // Spielt (letzte 30 Tage)
+                else if (steamSpiel.RtimeLastPlayed >= grenze80)
+                    neuerStatus = 5; // Pausiert (30–80 Tage)
+                else
+                    neuerStatus = 3; // Abgeschlossen (älter als 80 Tage)
+
+                if (eintrag.StatusId != neuerStatus)
+                {
+                    eintrag.StatusId = neuerStatus;
+                    aktualisiert++;
+                }
+            }
+
+            await _context.SaveChangesAsync();
+            TempData["ImportErgebnis"] = $"{aktualisiert} Status aktualisiert.";
             return RedirectToAction(nameof(Index));
         }
     }

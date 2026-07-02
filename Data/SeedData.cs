@@ -15,6 +15,7 @@ namespace spielbacklog_Oehler_Ruben.Data
                 context.Backlogstatuses.AddRange(
                     new Backlogstatus { Name = "Geplant" },
                     new Backlogstatus { Name = "Spielt" },
+                    new Backlogstatus { Name = "Pausiert" },
                     new Backlogstatus { Name = "Abgeschlossen" },
                     new Backlogstatus { Name = "Abgebrochen" }
                 );

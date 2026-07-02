@@ -137,43 +137,72 @@
         <div class="card surface-panel">
             <div class="card-body">
                 <h2 class="card-title h5 mb-2 text-accent">
-                    <i class="bi bi-steam" aria-hidden="true"></i> Steam-Bibliothek importieren
+                    <i class="bi bi-steam" aria-hidden="true"></i> Steam-Bibliothek
                 </h2>
                 <p class="text-secondary2 mb-3">
-                    Importiert alle Spiele aus deiner Steam-Bibliothek. Bereits vorhandene Spiele werden übersprungen.
+                    Importiert alle Spiele aus deiner Steam-Bibliothek und aktualisiert den Status anhand der letzten Spielzeit.
+                    Bereits vorhandene Spiele werden beim Import übersprungen.
                 </p>
-                <form asp-action="SteamBibliothekImportieren" method="post">
-                    <div class="row g-3">
-                        <div class="col-md-4">
-                            <label class="form-label" for="steamId">Steam ID</label>
-                            <input id="steamId" name="steamId" class="form-control" placeholder="z.B. 76561198..." required />
-                        </div>
-                        <div class="col-md-4">
-                            <label class="form-label" for="apiKey">Steam API Key</label>
-                            <input id="apiKey" name="apiKey" class="form-control" placeholder="store.steampowered.com/dev/apikey" required />
-                        </div>
-                        <div class="col-md-4">
-                            <label class="form-label" for="benutzerId">Benutzer</label>
-                            <select id="benutzerId" name="benutzerId" class="form-select" required>
-                                <option value="">Benutzer auswählen…</option>
-                                @foreach (var b in benutzer!)
-                                {
-                                    <option value="@b.BenutzerId">@b.Benutzername</option>
-                                }
-                            </select>
-                        </div>
-                        <div class="col-12">
-                            <button type="submit" class="btn btn-primary px-4">
-                                <i class="bi bi-download" aria-hidden="true"></i> Bibliothek importieren
-                            </button>
-                        </div>
+
+                <div class="row g-3 mb-3">
+                    <div class="col-md-4">
+                        <label class="form-label" for="steamId">Steam ID</label>
+                        <input id="steamId" class="form-control" placeholder="z.B. 76561198..." />
                     </div>
-                </form>
-                <p class="typeplate text-secondary2 mt-3 mb-0">
-                    Dein Steam-Profil muss auf öffentlich gestellt sein. Status wird automatisch gesetzt: nie gespielt = Geplant, zuletzt vor 30+ Tagen = Abgeschlossen, kürzlich gespielt = Spielt.
+                    <div class="col-md-4">
+                        <label class="form-label" for="apiKey">Steam API Key</label>
+                        <input id="apiKey" class="form-control" placeholder="store.steampowered.com/dev/apikey" />
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label" for="benutzerId">Benutzer</label>
+                        <select id="benutzerId" class="form-select">
+                            <option value="">Benutzer auswählen…</option>
+                            @foreach (var b in benutzer!)
+                            {
+                                <option value="@b.BenutzerId">@b.Benutzername</option>
+                            }
+                        </select>
+                    </div>
+                </div>
+
+                <div class="d-flex gap-2 flex-wrap">
+                    <form asp-action="SteamBibliothekImportieren" method="post" id="formImport">
+                        <input type="hidden" name="steamId" id="h_steamId_import" />
+                        <input type="hidden" name="apiKey" id="h_apiKey_import" />
+                        <input type="hidden" name="benutzerId" id="h_benutzerId_import" />
+                        <button type="submit" class="btn btn-primary px-4" onclick="fillHidden('import')">
+                            <i class="bi bi-download" aria-hidden="true"></i> Bibliothek importieren
+                        </button>
+                    </form>
+                    <form asp-action="SteamStatusAktualisieren" method="post" id="formStatus">
+                        <input type="hidden" name="steamId" id="h_steamId_status" />
+                        <input type="hidden" name="apiKey" id="h_apiKey_status" />
+                        <input type="hidden" name="benutzerId" id="h_benutzerId_status" />
+                        <button type="submit" class="btn btn-outline-primary px-4" onclick="fillHidden('status')">
+                            <i class="bi bi-arrow-clockwise" aria-hidden="true"></i> Status aktualisieren
+                        </button>
+                    </form>
+                </div>
+
+                <p class="typeplate text-secondary2 mt-3 mb-0 small">
+                    Dein Steam-Profil muss auf öffentlich gestellt sein.
+                    Status: nie gespielt = Geplant · letzte 30 Tage = Spielt · bis 80 Tage = Pausiert · älter = Abgeschlossen.
                 </p>
             </div>
         </div>
     </div>
 
 </div>
+
+@section Scripts {
+    <script>
+        function fillHidden(aktion) {
+            var steamId    = document.getElementById('steamId').value;
+            var apiKey     = document.getElementById('apiKey').value;
+            var benutzerId = document.getElementById('benutzerId').value;
+            document.getElementById('h_steamId_'    + aktion).value = steamId;
+            document.getElementById('h_apiKey_'     + aktion).value = apiKey;
+            document.getElementById('h_benutzerId_' + aktion).value = benutzerId;
+        }
+    </script>
+}

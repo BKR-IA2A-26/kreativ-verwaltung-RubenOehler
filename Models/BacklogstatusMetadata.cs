@@ -12,6 +12,7 @@ public partial class Backlogstatus
         "Abgeschlossen" => "status--done",
         "Spielt"        => "status--playing",
         "Geplant"       => "status--planned",
+        "Pausiert"      => "status--paused",
         "Abgebrochen"   => "status--cancelled",
         _               => "status--unknown"
     };
@@ -27,6 +28,7 @@ public static class BacklogstatusHelfer
         "Abgeschlossen" => "status--done",
         "Spielt"        => "status--playing",
         "Geplant"       => "status--planned",
+        "Pausiert"      => "status--paused",
         "Abgebrochen"   => "status--cancelled",
         _               => "status--unknown"
     };

@@ -29,6 +29,7 @@
     --status-done:      #5BBF6A;  /* Abgeschlossen – grün */
     --status-playing:   #D6FF3D;  /* Spielt – volt */
     --status-planned:   #7E8A9A;  /* Geplant – neutralgrau-blau */
+    --status-paused:    #F5A623;  /* Pausiert – amber */
     --status-cancelled: #E8523F;  /* Abgebrochen – orange-rot */
     --status-unknown:   #4A4E57;
 
@@ -313,6 +314,8 @@ h1, h2, h3, h4, h5, h6 {
 .status-badge.status--playing::before    { background: var(--status-playing); }
 .status-badge.status--planned    { color: var(--status-planned); }
 .status-badge.status--planned::before    { background: var(--status-planned); }
+.status-badge.status--paused     { color: var(--status-paused); }
+.status-badge.status--paused::before     { background: var(--status-paused); }
 .status-badge.status--cancelled  { color: var(--status-cancelled); }
 .status-badge.status--cancelled::before  { background: var(--status-cancelled); }
 

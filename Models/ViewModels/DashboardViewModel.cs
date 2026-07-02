@@ -8,8 +8,9 @@ namespace spielbacklog_Oehler_Ruben.Models.ViewModels
         public int Abgeschlossen   { get; set; }
         public int AmSpielen       { get; set; }
         public int Geplant         { get; set; }
-        public List<Backlogeintrag> AmSpielen_Liste { get; set; } = new();
-        public List<Backlogeintrag> Geplant_Liste   { get; set; } = new();
+        public List<Backlogeintrag> AmSpielen_Liste  { get; set; } = new();
+        public List<Backlogeintrag> Pausiert_Liste   { get; set; } = new();
+        public List<Backlogeintrag> Geplant_Liste    { get; set; } = new();
 
         public List<StatEintrag> TopGenres      { get; set; } = new();
         public List<StatEintrag> TopPlattformen { get; set; } = new();
